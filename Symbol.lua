@@ -7,9 +7,8 @@ function Symbol:new(object, dynstr, symbolInformation)
     object = object or {}
     setmetatable(object, self)
     self.__index = self
-    self.mFileReader = fileReader
-    self.mDynstr = dynstr
-    self.mSymbolInformation = symbolInformation
+    object.mDynstr = dynstr
+    object.mSymbolInformation = symbolInformation
     return object
 end
 
@@ -21,15 +20,21 @@ function Symbol:mGetTypeSymbol(info)
     elseif ST_TYPE == 3 then return "SECTION"
     elseif ST_TYPE == 4 then return "FILE"
     end
+    return "UNKNOWN"
 end
 
 function Symbol:getSymbolTable()
     local symbolTable = {}
-    local strStart, strEnd = 0, 0
-    for i = 1, #self.mSymbolInformation do
+    for i = 1, #(self.mSymbolInformation or {}) do
         symbolTable[i] = {}
-        strStart, strEnd = self.mDynstr:find("[^\0]+", self.mSymbolInformation[i].name)
-        symbolTable[i].name = self.mDynstr:sub(strStart, strEnd)
+        local nameOffset = self.mSymbolInformation[i].name or 0
+        local dynstr = self.mDynstr or ""
+        local name = dynstr:sub(nameOffset + 1)
+        local terminator = name:find("\0", 1, true)
+        if terminator then
+            name = name:sub(1, terminator - 1)
+        end
+        symbolTable[i].name = name
         symbolTable[i].offset = string.format("%x", self.mSymbolInformation[i].value)
         symbolTable[i].size = self.mSymbolInformation[i].size
         symbolTable[i].type = self:mGetTypeSymbol(self.mSymbolInformation[i].info)

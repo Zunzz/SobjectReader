@@ -12,9 +12,9 @@ end
 function BigEndianHandler:toInteger(bytes)
     local result = 0
     for i = 1, #bytes do
-        result = result + bytes[i] * 256 ^ (#bytes - 1)
+        result = result | (bytes[i] << (8 * (#bytes - i)))
     end
     return result
 end
 
-return BigEndianHandler
+return BigEndianHandler
