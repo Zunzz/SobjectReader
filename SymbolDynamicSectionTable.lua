@@ -7,8 +7,8 @@ function SymbolDynamicSectionTable:new(object, fileReader, dynsym)
     object = object or {}
     setmetatable(object, self)
     self.__index = self
-    self._fileReader = fileReader
-    self._dynsym = dynsym
+    object._fileReader = fileReader
+    object._dynsym = dynsym
     return object
 end
 
@@ -17,6 +17,9 @@ end
 
 function SymbolDynamicSectionTable:readInformationFromSymbols()
     local symbolInformation = {}
+    if not self._dynsym or not self._dynsym.entsize or self._dynsym.entsize == 0 then
+        return symbolInformation
+    end
     local sizeSymbolTable = self._dynsym.size / self._dynsym.entsize
     do
         local offset = self._dynsym.offset
@@ -29,4 +32,4 @@ function SymbolDynamicSectionTable:readInformationFromSymbols()
     return symbolInformation
 end
 
-return SymbolDynamicSectionTable
+return SymbolDynamicSectionTable

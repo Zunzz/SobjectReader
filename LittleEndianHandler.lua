@@ -12,7 +12,7 @@ end
 function LittleEndianHandler:toInteger(bytes)
     local result = 0
     for i = 1, #bytes do
-        result = result + bytes[i] * 256 ^ (i - 1)
+        result = result | (bytes[i] << (8 * (i - 1)))
     end
     return result
 end

@@ -5,7 +5,7 @@ function ELFHeader:new(object, fileReader)
     object = object or {}
     setmetatable(object, self)
     self.__index = self
-    self._fileReader = fileReader
+    object._fileReader = fileReader
     return object
 end
 

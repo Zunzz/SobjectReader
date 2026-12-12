@@ -9,8 +9,8 @@ function ELFSectionHeaderTable:new(object, fileReader, header)
     setmetatable(object, self)
     self.__index = self
     if header and fileReader then
-        self._fileReader = fileReader
-        self._sectionHeaderTableInformation = header:readSectionHeaderTableInformation() 
+        object._fileReader = fileReader
+        object._sectionHeaderTableInformation = header:readSectionHeaderTableInformation()
     end
     return object
 end
@@ -31,7 +31,7 @@ end
 
 function ELFSectionHeaderTable:readInformationDynamicLinkingSections()
     local informationDynamicLinkingSections = {}
-    
+
     do
         local sectionHeaderOffset = self._sectionHeaderTableInformation.off
         local sectionType, sectionFlags
@@ -46,7 +46,7 @@ function ELFSectionHeaderTable:readInformationDynamicLinkingSections()
                 informationDynamicLinkingSections.dynstr = self:_readSectionHeaderInformationByOffset(sectionHeaderOffset)
                 loopBreaks = loopBreaks + 1
             end
-            if(LoopBreaks == 2) then
+            if loopBreaks == 2 then
                 break
             end
             sectionHeaderOffset = sectionHeaderOffset + self._sectionHeaderTableInformation.entsize
